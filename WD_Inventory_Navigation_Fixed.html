@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dff7eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>WD Inventory</title>
+<style>
+:root{--mint:#e2f8ed;--mint2:#c9efdf;--pink:#ffe3ee;--pink2:#f7bfd5;--lav:#e9ddff;--blue:#bfe8f8;--ink:#46505a;--muted:#83918e;--white:#fff;--shadow:0 5px 18px #7db99c20}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#e9fbf2,#fff1f6 65%,#f4edff);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);padding-bottom:90px}
+header{padding:22px 17px 16px;text-align:center;background:#ffffffeb;border-bottom:1px solid #fff;position:sticky;top:0;z-index:4;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:27px;letter-spacing:-1px;color:#6d7778}.brand .w{color:#f18db8}.brand .d{color:#a98add;margin-left:-7px}.books{font-size:23px;margin-left:3px}
+.verse{font-style:italic;font-size:10px;letter-spacing:.25px;color:#c77d9f;margin-top:7px;line-height:1.6}
+main{max-width:760px;margin:auto;padding:16px}h2{font-weight:800;font-size:20px;margin:7px 0 14px;color:#617b71}.sub{color:var(--muted);font-size:12px;margin-top:-8px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.stat,.panel{background:#ffffffed;border:1px solid white;border-radius:20px;padding:15px;box-shadow:var(--shadow)}
+.stat .ico{font-size:22px}.stat strong{display:block;font-size:20px;color:#a96d8d;margin-top:5px}.stat span{font-size:12px;color:var(--muted)}
+.panel{margin-top:13px}.panel h3{margin:0 0 12px;font-weight:800;font-size:16px;color:#718b80}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:stretch;align-items:stretch;gap:3px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#ffffffed;border-top:1px solid #f7dce8;backdrop-filter:blur(12px);overflow-x:hidden}
+nav button{border:0;background:transparent;color:#87938e;font-weight:700;font-family:inherit;font-size:clamp(8px,2.35vw,10px);line-height:1.15;padding:6px 1px;border-radius:12px;flex:1 1 0;min-width:0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;letter-spacing:-.2px}
+nav button b{display:block;font-size:19px;line-height:1;margin:0;font-weight:700}nav button.active{background:var(--pink);color:#c66f98}
+@media(min-width:600px){nav{gap:8px;padding-left:max(12px,calc((100vw - 760px)/2));padding-right:max(12px,calc((100vw - 760px)/2))}nav button{font-size:11px;padding:7px 4px}nav button b{font-size:20px}}
+button,.btn{border:0;border-radius:13px;padding:10px 14px;background:var(--pink2);color:#654b59;font-weight:800;font-size:13px;cursor:pointer}.btn.mint{background:var(--mint2)}.btn.lav{background:var(--lav)}.btnline{background:#fff;border:1px solid #f1d6e2;padding:7px 10px;font-size:12px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}label{font-size:11px;color:#788680;font-weight:800;display:block}input,select{width:100%;margin-top:4px;padding:11px;border:1px solid #e7eee9;border-radius:12px;background:#fbfffd;color:var(--ink);font:600 14px system-ui;outline:none}input:focus,select:focus{border-color:#eaa9c6}.wide{grid-column:1/-1}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eff2ef;font-size:13px}.item:last-child{border:0}.item strong{display:block}.muted{font-size:11px;color:var(--muted)}.pill{font-size:10px;background:var(--mint);padding:4px 8px;border-radius:99px;display:inline-block}.empty{font-size:13px;color:#98a49e;text-align:center;padding:20px}
+.hidden{display:none!important}.notice{font-size:11px;color:#9a8290;margin-top:10px}.searchbox{margin:8px 0 12px}.suggestions{font-size:11px;color:#a06b88;margin-top:5px;min-height:14px}.status-good{background:#dcf5e6!important;color:#28784b!important}.status-bad{background:#ffe1e8!important;color:#b34261!important}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:540px;font-size:12px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eff2ef;white-space:nowrap}th{color:#718b80;font-size:11px;background:#f8fffb}td strong{color:#617b71}.sold{background:#ffe1e8;color:#b34261}.suggestbox{background:white;border:1px solid #f1d6e2;border-radius:12px;margin-top:4px;overflow:hidden}.suggestbox button{display:block;width:100%;text-align:left;background:white;border-radius:0;border-bottom:1px solid #f5edf1}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="w">W</span><span class="d">D</span><span>INVENTORY</span><span class="books">📚</span></div><div class="verse">I MUST DECREASE HE MUST INCREASE<br>JOHN 3:30 🥀</div></header>
+<main>
+<section id="dashboard" class="page">
+<h2>Welcome to your little business 🌷</h2><div class="sub">Your business at a glance</div>
+<div class="grid">
+<div class="stat"><div class="ico">📦</div><span>Inventory items</span><strong id="sItems">0</strong></div>
+<div class="stat"><div class="ico">🏡</div><span>Stocks at home</span><strong id="sStocks">0</strong></div>
+<div class="stat"><div class="ico">💗</div><span>Potential profit</span><strong id="sPotential">₱0.00</strong></div>
+<div class="stat"><div class="ico">✨</div><span>Received profit</span><strong id="sReceived">₱0.00</strong></div>
+<div class="stat"><div class="ico">💸</div><span>Other expenses</span><strong id="sExpenses">₱0.00</strong></div>
+<div class="stat"><div class="ico">🌱</div><span>Capital balance</span><strong id="sCapital">₱0.00</strong></div>
+</div>
+<div class="panel"><h3>Quick reminder 💕</h3><div class="muted">Delivery adds stock. Dropped items remain counted in stock until they are paid, claimed, and marked as cashout.</div></div>
+</section>
+
+<section id="inventory" class="page hidden"><h2>Items 📦</h2><div class="sub">Products, prices, delivery, dropped quantities, and available stocks</div>
+<div class="panel"><h3>Add an item</h3><form id="itemForm">
+<label>Item name<input name="name" id="itemNameInput" list="itemNameHints" autocomplete="off" required placeholder="Type item name"></label><datalist id="itemNameHints"></datalist>
+<label>Starting quantity<input name="qty" type="number" min="0" value="0" required></label>
+<label>Purchase cost (₱)<input name="cost" type="number" min="0" step=".01" required></label><label>Selling price (₱)<input name="price" type="number" min="0" step=".01" required></label>
+<div class="wide actions"><button class="btn" type="submit">＋ Save item</button></div></form><div id="itemNameSuggestions" class="suggestions"></div></div>
+<div class="panel"><h3>My items</h3><input id="inventorySearch" class="searchbox" placeholder="Search item..."><div class="actions"><button class="btnline" id="seeAllStocksBtn" type="button">See all stocks</button><button class="btnline" id="showZeroBtn" type="button">Show sold out</button></div><div id="inventorySuggestions" class="suggestions"></div><div id="itemList"></div></div>
+</section>
+
+<section id="stocks" class="page hidden"><h2>Stocks 🏡</h2><div class="sub">Delivery, dropped quantity, and available stocks</div>
+<div class="panel"><h3>Record delivery</h3><form id="stockForm">
+<label class="wide">Item<input name="itemName" id="stockItemInput" list="stockItemHints" autocomplete="off" required placeholder="Type or choose an inventory item"><datalist id="stockItemHints"></datalist></label>
+<label>Delivery quantity<input name="qty" type="number" min="1" step="1" required></label><label>Date<input name="date" type="date" required></label>
+<div class="wide"><label>Note (optional)<input name="note" placeholder="Supplier / note"></label></div><div class="wide actions"><button class="btn mint">＋ Add delivery</button></div></form><div id="stockItemSuggestions" class="suggestions"></div></div>
+<div class="panel"><h3>Stock summary</h3><div class="tablewrap"><table><thead><tr><th>ITEM</th><th>QNTITY</th><th>DELIVERY</th><th>DROPPED</th><th>STOCKS</th><th>ACTION</th></tr></thead><tbody id="stockSummary"></tbody></table></div><div class="notice">Stocks = starting quantity + delivery − quantity already marked as cashout. Dropped is the quantity still pending cashout.</div></div>
+</section>
+
+<section id="customers" class="page hidden"><h2>Customers 💕</h2><div class="sub">Record customer drops, payment, claims, and cashout</div>
+<div class="panel"><h3>Add customer record</h3><form id="customerForm">
+<label>Order date<input name="date" type="date" required></label><label>Dropping day<input name="droppingDate" type="date" required></label>
+<label>Customer name<input name="name" required></label><label>Item<input name="itemName" id="customerItemInput" list="customerItemHints" autocomplete="off" required placeholder="Type item name"><datalist id="customerItemHints"></datalist></label>
+<label>Quantity dropped<input name="qty" type="number" min="1" step="1" required></label><label>Price per item (₱)<input name="price" type="number" min="0" step=".01" required></label>
+<label>For transfer?<select name="transfer" id="transferSelect"><option>No</option><option>Yes</option></select></label>
+<div id="transferFields" class="wide hidden"><label>Destination location<input name="destination" placeholder="Destination location"></label><label>Dropping area<input name="droppingArea" placeholder="Dropping area"></label></div>
+<label>Payment status<select name="paid" id="paidSelect"><option>Unpaid</option><option>Paid</option></select></label>
+<div id="paymentMethodFields" class="wide hidden"><label>Paid via<select name="paymentMethod"><option value="">Choose payment method</option><option>GCash</option><option>Maya</option><option>Cash</option><option>Others</option></select></label></div>
+<label>Claim status<select name="claimed"><option>Unclaimed</option><option>Claimed</option></select></label>
+<div class="wide actions"><button class="btn">Save customer</button></div></form><div id="customerItemSuggestions" class="suggestions"></div></div>
+<div class="panel"><h3>Customer records</h3><label>Filter by dropping day<input id="customerDropFilter" class="searchbox" type="date"></label><div class="muted">Cashout quantity is deducted from stock only after the customer is marked Paid and Claimed.</div><div id="customerList"></div></div>
+</section>
+
+<section id="profit" class="page hidden"><h2>Profit & Capital ✨</h2><div class="panel"><h3>Starting capital</h3><form id="capitalForm"><label class="wide">Starting capital (₱)<input name="capital" type="number" min="0" step=".01" required></label><div class="wide"><button class="btn lav">Save capital</button></div></form></div><div class="panel" id="profitDetails"></div></section>
+
+<section id="reservation" class="page hidden"><h2>Reservation 🌸</h2><div class="sub">Items reserved by customers</div>
+<div class="panel"><h3>Add reservation</h3><form id="reservationForm">
+<label>Customer name<input name="name" required></label><label>Item<input name="itemName" id="reservationItemInput" list="reservationItemHints" autocomplete="off" required placeholder="Type item name"><datalist id="reservationItemHints"></datalist></label>
+<label>Quantity<input name="qty" type="number" min="1" step="1" required></label><label>Total amount (₱)<input name="amount" type="number" min="0" step=".01" required></label>
+<label>For transfer?<select name="transfer" id="reservationTransfer"><option>No</option><option>Yes</option></select></label>
+<div id="reservationTransferFields" class="wide hidden"><label>Location<input name="location" placeholder="Location"></label><label>Dropping area<input name="droppingArea" placeholder="Dropping area"></label></div>
+<label>Payment option<select name="paymentType" id="reservationPaymentType"><option value="Reservation fee">Reservation fee</option><option value="Fully paid">Fully paid</option></select></label>
+<div id="reservationFeeFields"><label>Reservation fee amount (₱)<input name="fee" type="number" min="0" step=".01" value="0"></label></div>
+<label>Mode of payment<select name="paymentMethod"><option>GCash</option><option>Maya</option><option>Cash</option><option>Others</option></select></label>
+<div class="wide actions"><button class="btn">＋ Save reservation</button></div></form></div>
+<div class="panel"><h3>Reservation records</h3><div id="reservationList"></div></div>
+</section>
+
+<section id="expenses" class="page hidden"><h2>Other Expenses 💸</h2><div class="panel"><h3>Add expense</h3><form id="expenseForm"><label>Date<input name="date" type="date" required></label><label>Expense name<input name="name" required placeholder="e.g. Fare"></label><label class="wide">Amount (₱)<input name="amount" type="number" min="0" step=".01" required></label><div class="wide"><button class="btn">Save expense</button></div></form></div><div class="panel"><h3>Expense history</h3><div id="expenseList"></div></div></section>
+
+<section id="backup" class="page hidden"><h2>Backup & Restore 🌼</h2><div class="panel"><h3>Keep your records safe</h3><p class="muted">Records are saved on this device. Download a backup before changing phones or reinstalling the APK.</p><div class="actions"><button class="btn mint" id="backupBtn">Download backup</button><label class="btn lav" style="display:inline-flex;align-items:center">Restore backup<input id="restoreFile" type="file" accept="application/json" hidden></label></div><p class="notice">This app does not need internet to add, edit, delete, compute, or view records. Clearing app data or uninstalling the APK can still erase local records, so keep backups.</p></div></section>
+</main>
+<nav>
+<button class="active" data-page="dashboard"><b>⌂</b>Home</button><button data-page="inventory"><b>▣</b>Items</button><button data-page="stocks"><b>▥</b>Stocks</button><button data-page="customers"><b>♡</b>Customers</button><button data-page="profit"><b>₱</b>Profit</button><button data-page="expenses"><b>＋</b>Expenses</button><button data-page="backup"><b>▤</b>Backup</button><button data-page="reservation"><b>☆</b>Pre</button>
+</nav>
+<script>
+'use strict';
+const KEY='wd_inventory_data_v3';
+const NEW_KEY='wd_inventory_data_v4';
+const blankDB=()=>({items:[],movements:[],customers:[],previousCustomers:[],reservations:[],expenses:[],stockExpenses:[],capital:0,version:4});
+let db=blankDB();
+const $=id=>document.getElementById(id);
+const money=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const uid=()=>crypto.randomUUID?crypto.randomUUID():('id-'+Date.now()+'-'+Math.random().toString(16).slice(2));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const allCustomers=()=>[...(db.customers||[]),...(db.previousCustomers||[])];
+const itemByName=name=>db.items.find(i=>i.name.trim().toLowerCase()===String(name||'').trim().toLowerCase());
+const delivered=id=>(db.movements||[]).filter(m=>m.item===id&&m.kind==='delivery').reduce((a,m)=>a+Number(m.qty||0),0);
+const cashoutFor=id=>allCustomers().filter(c=>c.item===id).reduce((a,c)=>a+Number(c.cashoutQty||0),0);
+const droppedFor=id=>allCustomers().filter(c=>c.item===id).reduce((a,c)=>a+Math.max(0,Number(c.qty||0)-Number(c.cashoutQty||0)),0);
+const openingFor=i=>Number(i.openingQty??i.qty??0);
+const stockFor=i=>Math.max(0,openingFor(i)+delivered(i)-cashoutFor(i));
+function loadData(){
+  try{
+    const newer=localStorage.getItem(NEW_KEY);
+    const older=localStorage.getItem(KEY);
+    const isLegacy=!newer&&!!older;
+    const raw=newer||older;
+    if(raw){db={...blankDB(),...JSON.parse(raw)};}
+    db.items=Array.isArray(db.items)?db.items:[];
+    db.movements=Array.isArray(db.movements)?db.movements:[];
+    db.customers=Array.isArray(db.customers)?db.customers:[];
+    db.previousCustomers=Array.isArray(db.previousCustomers)?db.previousCustomers:[];
+    db.reservations=Array.isArray(db.reservations)?db.reservations:[];
+    db.expenses=Array.isArray(db.expenses)?db.expenses:[];
+    db.stockExpenses=Array.isArray(db.stockExpenses)?db.stockExpenses:[];
+    if(isLegacy||db.version!==4){
+      // Preserve the old displayed stock while moving to cashout-based deduction.
+      db.items.forEach(i=>{
+        const oldQty=Number(i.qty)||0;
+        const totalDelivery=db.movements.filter(m=>m.item===i.id&&m.kind==='delivery').reduce((a,m)=>a+Number(m.qty||0),0);
+        const legacyDeducted=allCustomers().filter(c=>c.item===i.id&&c.stockDeducted===true).reduce((a,c)=>a+Number(c.qty||0),0);
+        const legacyCashout=allCustomers().filter(c=>c.item===i.id&&c.cashout==='Yes').reduce((a,c)=>a+Number(c.qty||0),0);
+        // Existing versions deducted all drops immediately; restore non-cashout drops.
+        i.openingQty=Math.max(0,oldQty-totalDelivery+legacyDeducted);
+        allCustomers().filter(c=>c.item===i.id).forEach(c=>{
+          if(c.cashoutQty==null)c.cashoutQty=(c.cashout==='Yes'?Number(c.qty)||0:0);
+          if(c.stockDeducted===true&&c.cashout!=='Yes')c.stockDeducted=false;
+        });
+        // Keep the prior stock total when legacy cashouts were already deducted.
+        if(legacyCashout>0)i.openingQty=Math.max(0,i.openingQty);
+      });
+      db.version=4;
+    }
+    db.items.forEach(i=>{if(i.openingQty==null)i.openingQty=Number(i.qty)||0;});
+    allCustomers().forEach(c=>{if(c.cashoutQty==null)c.cashoutQty=c.cashout==='Yes'?Number(c.qty)||0:0;});
+    if(!db.reservations)db.reservations=[];
+    if(!db.stockExpenses.length&&db.movements.length){
+      db.stockExpenses=db.movements.filter(m=>m.kind==='delivery').map(m=>({id:uid(),movementId:m.id,date:m.date||'',item:m.item,qty:Number(m.qty)||0,unitCost:Number(m.unitCost)||0,total:(Number(m.qty)||0)*(Number(m.unitCost)||0)}));
+    }
+  }catch(err){console.error(err);alert('Hindi mabasa ang saved records. Kung may backup ka, gamitin ang Restore Backup.');}
+}
+function save(){
+  try{db.version=4;localStorage.setItem(NEW_KEY,JSON.stringify(db));render();}
+  catch(err){alert('Hindi na-save ang records. Mag-download ng backup at tingnan kung puno na ang storage ng app.');console.error(err);}
+}
+function line(title,detail,right,buttons=''){return `<div class="item"><div><strong>${title}</strong><span class="muted">${detail}</span>${buttons}</div><strong>${right}</strong></div>`}
+function fillHints(id){$(id).innerHTML=db.items.map(i=>`<option value="${esc(i.name)}"></option>`).join('');}
+function render(){
+  const customers=allCustomers();
+  const remainingStockProfit=db.items.reduce((a,i)=>a+(Number(i.price)-Number(i.cost))*stockFor(i),0);
+  const recordedProfit=customers.reduce((a,c)=>{const i=db.items.find(z=>z.id===c.item);const cost=Number(c.unitCostAtDrop??i?.cost??0);return a+(Number(c.price||0)-cost)*Number(c.qty||0)},0);
+  const potential=remainingStockProfit+recordedProfit;
+  const receivedGross=customers.reduce((a,c)=>{const i=db.items.find(z=>z.id===c.item);const cost=Number(c.unitCostAtDrop??i?.cost??0);return a+(Number(c.price||0)-cost)*Number(c.cashoutQty||0)},0);
+  const expenses=db.expenses.reduce((a,x)=>a+Number(x.amount||0),0);
+  const stockCost=db.stockExpenses.reduce((a,x)=>a+Number(x.total||0),0);
+  const received=receivedGross-expenses;
+  $('sItems').textContent=db.items.length;
+  $('sStocks').textContent=db.items.reduce((a,i)=>a+stockFor(i),0);
+  $('sPotential').textContent=money(potential);
+  $('sReceived').textContent=money(received);
+  $('sExpenses').textContent=money(expenses);
+  $('sCapital').textContent=money(Number(db.capital||0)-stockCost-expenses);
+
+  fillHints('itemNameHints');fillHints('stockItemHints');fillHints('customerItemHints');fillHints('reservationItemHints');
+  const q=($('inventorySearch').value||'').trim().toLowerCase();
+  let list=db.items.filter(i=>!q||i.name.toLowerCase().includes(q));
+  if(window.zeroOnly)list=list.filter(i=>stockFor(i)===0);
+  $('inventorySuggestions').textContent=q&&list.length?'Suggestions: '+list.slice(0,5).map(i=>i.name).join(', '):'';
+  $('itemList').innerHTML=list.map(i=>line(esc(i.name),`Cost ${money(i.cost)} · Sell ${money(i.price)} · Delivery ${delivered(i.id)} · Dropped pending ${droppedFor(i.id)}`,`Qty ${stockFor(i)} ${stockFor(i)===0?'<span class="pill sold">Soldout</span>':''}`,`<div class="actions"><button class="btnline" onclick="editItem('${i.id}')">Edit</button><button class="btnline" onclick="delItem('${i.id}')">Delete</button></div>`)).join('')||'<div class="empty">No matching items 🌷</div>';
+
+  $('stockSummary').innerHTML=db.items.map(i=>`<tr><td><strong>${esc(i.name)}</strong></td><td>${openingFor(i)}</td><td>${delivered(i.id)}</td><td>${droppedFor(i.id)}</td><td><strong>${stockFor(i)}</strong> ${stockFor(i)===0?'<span class="pill sold">Soldout</span>':''}</td><td><button class="btnline" onclick="editItem('${i.id}')">Edit item</button> <button class="btnline" onclick="editItemDelivery('${i.id}')">Edit delivery</button> <button class="btnline" onclick="delItemDelivery('${i.id}')">Delete delivery</button> <button class="btnline" onclick="delItem('${i.id}')">Delete item</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Add an item first</td></tr>';
+
+  const filter=$('customerDropFilter').value;
+  const active=db.customers.filter(c=>!filter||(c.droppingDate||c.date)===filter);
+  const groups=new Map();active.forEach(c=>{const d=c.droppingDate||c.date||'Undated';if(!groups.has(d))groups.set(d,[]);groups.get(d).push(c)});
+  $('customerList').innerHTML=[...groups.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([day,records])=>`<div class="panel" style="margin:12px 0;padding:12px"><h3>📅 Dropping day: ${esc(day)} <span class="pill">${records.length} record(s)</span></h3>${records.slice().reverse().map(c=>{
+    const item=db.items.find(i=>i.id===c.item),pending=Math.max(0,Number(c.qty||0)-Number(c.cashoutQty||0));
+    const transfer=c.transfer==='Yes'?`Transfer: ${esc(c.destination||'—')} · Area: ${esc(c.droppingArea||'—')}`:'No transfer';
+    return line(esc(c.name),`${esc(item?.name||c.itemName||'Item')} × ${c.qty} · ${transfer} · Paid: ${c.paid||'Unpaid'} · Claim: ${c.claimed||'Unclaimed'} · Cashout: ${c.cashoutQty||0}/${c.qty} · Pending ${pending}`,money(Number(c.price||0)*Number(c.qty||0)),`<div class="actions"><button class="btnline" onclick="setCustomerStatus('${c.id}','paid')">Mark Paid</button><button class="btnline" onclick="setCustomerStatus('${c.id}','claimed')">Mark Claimed</button><button class="btnline" onclick="cashoutCustomer('${c.id}')">Cashout qty</button><button class="btnline" onclick="editCustomer('${c.id}')">Edit</button><button class="btnline" onclick="delCustomer('${c.id}')">Delete</button></div>`);
+  }).join('')}</div>`).join('')||'<div class="empty">No customer records for this dropping day</div>';
+
+  $('reservationList').innerHTML=db.reservations.slice().reverse().map(r=>line(esc(r.name),`${esc(r.itemName)} × ${r.qty} · ${money(r.amount)} · ${r.transfer==='Yes'?'Transfer: '+esc(r.location||'—')+' / '+esc(r.droppingArea||'—'):'No transfer'} · ${esc(r.paymentType)} ${r.paymentType==='Reservation fee'?money(r.fee):''} · ${esc(r.paymentMethod)}`,`${r.paymentType==='Fully paid'?'Fully paid':'Reserved'}`,`<div class="actions"><button class="btnline" onclick="editReservation('${r.id}')">Edit</button><button class="btnline" onclick="delReservation('${r.id}')">Delete</button></div>`)).join('')||'<div class="empty">No reservations yet</div>';
+
+  $('expenseList').innerHTML=db.expenses.slice().reverse().map(x=>line(esc(x.name),esc(x.date||''),money(x.amount),`<div class="actions"><button class="btnline" onclick="editExpense('${x.id}')">Edit</button><button class="btnline" onclick="delExpense('${x.id}')">Delete</button></div>`)).join('')||'<div class="empty">No expenses yet</div>';
+
+  $('profitDetails').innerHTML=`<h3>Business summary</h3>${line('Starting capital','',money(db.capital),`<div class="actions"><button class="btnline" onclick="editStartingCapital()">Edit</button></div>`)}${line('Stock expenses','Recorded delivery purchase costs',money(stockCost))}${line('Potential profit','Lifetime estimate: remaining stocks + all customer drops',money(potential))}${line('Received profit','Cashout quantities less other expenses',money(received))}${line('Gross received profit','Before other expenses',money(receivedGross))}${line('Other expenses','Deducted from received profit',money(expenses))}${line('Capital balance','Starting capital − stock purchases − other expenses',money(Number(db.capital||0)-stockCost-expenses))}<div class="panel"><h3>Stock expense records</h3>${db.stockExpenses.slice().reverse().map(x=>line(esc(db.items.find(i=>i.id===x.item)?.name||'Stock purchase'),`${esc(x.date||'')} · ${x.qty||0} pcs · Unit cost ${money(x.unitCost)}`,money(x.total),`<div class="actions"><button class="btnline" onclick="editStockExpense('${x.id}')">Edit</button></div>`)).join('')||'<div class="empty">No stock expenses recorded</div>'}</div>`;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));});
+['itemForm','stockForm','customerForm','reservationForm','expenseForm','capitalForm'].forEach(id=>$(id).addEventListener('submit',e=>e.preventDefault()));
+$('itemForm').onsubmit=e=>{e.preventDefault();const f=new FormData($('itemForm')),name=String(f.get('name')).trim();if(itemByName(name)){alert('May kaparehong item na. Piliin o i-edit ang existing item para hindi madoble.');return}const qty=Number(f.get('qty'));db.items.push({id:uid(),name,openingQty:qty,qty,cost:Number(f.get('cost')),price:Number(f.get('price'))});$('itemForm').reset();$('itemForm').elements.qty.value=0;save();};
+window.editItem=id=>{const i=db.items.find(x=>x.id===id);if(!i)return;const name=prompt('Item name',i.name);if(name===null)return;if(!name.trim())return alert('Kailangan ang item name.');const opening=prompt('Starting quantity',openingFor(i));if(opening===null)return;const cost=prompt('Purchase cost (₱)',i.cost);if(cost===null)return;const price=prompt('Selling price (₱)',i.price);if(price===null)return;const vals=[Number(opening),Number(cost),Number(price)];if(vals.some(v=>!Number.isFinite(v)||v<0))return alert('Invalid number.');i.name=name.trim();i.openingQty=vals[0];i.cost=vals[1];i.price=vals[2];save();};
+window.delItem=id=>{const i=db.items.find(x=>x.id===id);if(!i)return;if(allCustomers().some(c=>c.item===id)||db.movements.some(m=>m.item===id)||db.reservations.some(r=>r.itemId===id)){alert('May linked records ang item na ito. I-edit o burahin muna ang linked customer, delivery, o reservation records.');return}if(confirm('Delete this item?')){db.items=db.items.filter(x=>x.id!==id);save();}};
+$('stockForm').onsubmit=e=>{e.preventDefault();const f=new FormData($('stockForm')),i=itemByName(f.get('itemName')),qty=Number(f.get('qty'));if(!i)return alert('Piliin ang item na nasa Items list.');if(!Number.isInteger(qty)||qty<1)return alert('Maglagay ng valid quantity.');const movement={id:uid(),item:i.id,qty,kind:'delivery',date:f.get('date'),note:f.get('note')||'',unitCost:Number(i.cost)||0};db.movements.push(movement);db.stockExpenses.push({id:uid(),movementId:movement.id,date:movement.date,item:i.id,qty,unitCost:movement.unitCost,total:qty*movement.unitCost});$('stockForm').reset();$('stockForm').elements.date.value=today();save();};
+
+window.editItemDelivery=id=>{const i=db.items.find(x=>x.id===id);if(!i)return;const current=delivered(id);const next=prompt(`Total delivered quantity for ${i.name}`,String(current));if(next===null)return;const qty=Number(next);if(!Number.isInteger(qty)||qty<0)return alert('Maglagay ng valid whole number.');const committed=droppedFor(id)+cashoutFor(id);if(openingFor(i)+qty<committed)return alert('Hindi puwedeng bawasan ang delivery dahil may naka-commit nang customer quantities.');const records=db.movements.filter(m=>m.item===id&&m.kind==='delivery');if(qty===0){db.movements=db.movements.filter(m=>!(m.item===id&&m.kind==='delivery'));db.stockExpenses=db.stockExpenses.filter(x=>x.item!==id||!records.some(m=>m.id===x.movementId));}else if(records.length){const keep=records[0];keep.qty=qty;keep.unitCost=Number(i.cost)||0;db.movements=db.movements.filter(m=>m.item!==id||m.kind!=='delivery'||m.id===keep.id);db.stockExpenses=db.stockExpenses.filter(x=>x.item!==id||!records.some(m=>m.id===x.movementId));db.stockExpenses.push({id:uid(),movementId:keep.id,date:keep.date||today(),item:id,qty,unitCost:keep.unitCost,total:qty*keep.unitCost});}else{const m={id:uid(),item:id,qty,kind:'delivery',date:today(),note:'Edited delivery total',unitCost:Number(i.cost)||0};db.movements.push(m);db.stockExpenses.push({id:uid(),movementId:m.id,date:m.date,item:id,qty,unitCost:m.unitCost,total:qty*m.unitCost});}save();};
+window.delItemDelivery=id=>{const i=db.items.find(x=>x.id===id);if(!i)return;const records=db.movements.filter(m=>m.item===id&&m.kind==='delivery');if(!records.length)return alert('Walang delivery record para sa item na ito.');if(openingFor(i)<droppedFor(id)+cashoutFor(id))return alert('Hindi puwedeng burahin ang delivery dahil may customer quantities nang naka-commit.');if(confirm(`Burahin lahat ng delivery records para sa ${i.name}?`)){const ids=records.map(m=>m.id);db.movements=db.movements.filter(m=>!ids.includes(m.id));db.stockExpenses=db.stockExpenses.filter(x=>!ids.includes(x.movementId));save();}};
+
+window.editDelivery=id=>{const m=db.movements.find(x=>x.id===id);if(!m)return;const qty=Number(prompt('Delivery quantity',m.qty));if(!Number.isInteger(qty)||qty<1)return alert('Invalid quantity.');m.qty=qty;const ex=db.stockExpenses.find(x=>x.movementId===id);if(ex){ex.qty=qty;ex.total=qty*Number(ex.unitCost||0);}save();};
+window.delDelivery=id=>{const m=db.movements.find(x=>x.id===id);if(!m)return;if(confirm('Delete this delivery record? Stock and stock expense totals will be recalculated.')){db.movements=db.movements.filter(x=>x.id!==id);db.stockExpenses=db.stockExpenses.filter(x=>x.movementId!==id);save();}};
+$('customerForm').onsubmit=e=>{e.preventDefault();const f=new FormData($('customerForm')),i=itemByName(f.get('itemName')),qty=Number(f.get('qty'));if(!i)return alert('Piliin ang item na nasa inventory.');if(!Number.isInteger(qty)||qty<1)return alert('Invalid quantity.');if(stockFor(i)<qty+droppedFor(i))return alert(`Hindi sapat ang stock para sa bagong drop. Available stock: ${stockFor(i)} pcs.`);const paid=f.get('paid'),claimed=f.get('claimed');db.customers.push({id:uid(),date:f.get('date'),droppingDate:f.get('droppingDate')||f.get('date'),name:f.get('name').trim(),item:i.id,itemName:i.name,qty,price:Number(f.get('price')),unitCostAtDrop:Number(i.cost)||0,transfer:f.get('transfer'),destination:f.get('destination')||'',droppingArea:f.get('droppingArea')||'',paid,paymentMethod:paid==='Paid'?(f.get('paymentMethod')||''):'',claimed,cashoutQty:0});$('customerForm').reset();$('customerForm').elements.date.value=today();$('customerForm').elements.droppingDate.value=today();$('transferFields').classList.add('hidden');$('paymentMethodFields').classList.add('hidden');save();};
+window.setCustomerStatus=(id,field)=>{const c=db.customers.find(x=>x.id===id);if(!c)return;if(field==='paid'){if(c.paid==='Paid'){c.paid='Unpaid';c.paymentMethod='';}else{const m=prompt('Payment method: GCash, Maya, Cash, or Others','GCash');if(m===null)return;c.paid='Paid';c.paymentMethod=m;}}else if(field==='claimed'){c.claimed=c.claimed==='Claimed'?'Unclaimed':'Claimed';}if(c.cashoutQty>0&&(c.paid!=='Paid'||c.claimed!=='Claimed')){alert('Hindi puwedeng alisin ang Paid o Claimed habang may cashout quantity. I-edit muna ang cashout quantity.');return}save();};
+window.cashoutCustomer=id=>{const c=db.customers.find(x=>x.id===id);if(!c)return;if(c.paid!=='Paid'||c.claimed!=='Claimed'){alert('Bago mag-cashout, markahan muna na Paid at Claimed ang customer.');return}const remaining=Number(c.qty)-Number(c.cashoutQty||0);if(remaining<=0)return alert('Fully cashout na ang quantity na ito.');const n=Number(prompt(`Ilang quantity ang i-cashout? Pending: ${remaining}`,String(remaining)));if(!Number.isInteger(n)||n<1||n>remaining)return alert('Maglagay ng valid quantity na hindi lalampas sa pending quantity.');c.cashoutQty=Number(c.cashoutQty||0)+n;if(c.cashoutQty>=c.qty){c.cashout='Yes';}else{c.cashout='Partial';}save();};
+window.editCustomer=id=>{const c=db.customers.find(x=>x.id===id);if(!c)return;const name=prompt('Customer name',c.name);if(name===null)return;const itemName=prompt('Item name',db.items.find(i=>i.id===c.item)?.name||c.itemName||'');if(itemName===null)return;const i=itemByName(itemName);if(!i)return alert('Hindi makita ang item.');const qty=Number(prompt('Dropped quantity',c.qty));if(!Number.isInteger(qty)||qty<1||qty<Number(c.cashoutQty||0))return alert('Quantity must be at least the already-cashout quantity.');if(i.id!==c.item&&Number(c.cashoutQty||0)>0)return alert('Hindi na puwedeng palitan ang item dahil may na-cashout nang quantity.');const pendingNow=Math.max(0,Number(c.qty||0)-Number(c.cashoutQty||0));const availableForEdit=stockFor(i)-droppedFor(i)+(i.id===c.item?pendingNow:0);if(qty-Number(c.cashoutQty||0)>availableForEdit)return alert(`Kulang ang stock para sa edit. Available: ${Math.max(0,availableForEdit)} pcs.`);const price=Number(prompt('Price per item (₱)',c.price));if(!Number.isFinite(price)||price<0)return alert('Invalid price.');const date=prompt('Order date YYYY-MM-DD',c.date||today());if(date===null)return;const droppingDate=prompt('Dropping day YYYY-MM-DD',c.droppingDate||c.date||today());if(droppingDate===null)return;const paid=prompt('Payment status: Paid or Unpaid',c.paid||'Unpaid');if(paid===null)return;const claimed=prompt('Claim status: Claimed or Unclaimed',c.claimed||'Unclaimed');if(claimed===null)return;if(Number(c.cashoutQty||0)>0&&(paid!=='Paid'||claimed!=='Claimed'))return alert('Hindi puwedeng alisin ang Paid/Claimed habang may cashout.');Object.assign(c,{name:name.trim(),item:i.id,itemName:i.name,qty,price,date,droppingDate,paid:paid==='Paid'?'Paid':'Unpaid',claimed:claimed==='Claimed'?'Claimed':'Unclaimed'});save();};
+window.delCustomer=id=>{const c=db.customers.find(x=>x.id===id);if(!c)return;const pending=Number(c.qty)-Number(c.cashoutQty||0);let msg=`Bago burahin si ${c.name}: Paid=${c.paid||'Unpaid'}, Claimed=${c.claimed||'Unclaimed'}, Cashout=${c.cashoutQty||0}/${c.qty}.`;if(c.paid!=='Paid'||c.claimed!=='Claimed'||pending>0){msg+=`\n\nPAALALA: May kulang pang status o pending quantity (${pending}). Hindi pa ito ibinawas sa stocks. Kapag binura, aalisin ang pending drop record at mananatili ang stock. Sigurado ka bang burahin?`;}else{msg+='\n\nFully paid, claimed, and cashout na. Ang stock deduction ay mananatili. Sigurado ka bang burahin?';}if(confirm(msg)){db.customers=db.customers.filter(x=>x.id!==id);save();}};
+$('reservationForm').onsubmit=e=>{e.preventDefault();const f=new FormData($('reservationForm')),i=itemByName(f.get('itemName')),qty=Number(f.get('qty')),amount=Number(f.get('amount')),fee=Number(f.get('fee')||0);if(!i)return alert('Piliin ang item mula sa inventory.');if(!Number.isInteger(qty)||qty<1||amount<0||fee<0)return alert('Pakisuri ang quantity at amount.');db.reservations.push({id:uid(),name:f.get('name').trim(),itemId:i.id,itemName:i.name,qty,amount,transfer:f.get('transfer'),location:f.get('location')||'',droppingArea:f.get('droppingArea')||'',paymentType:f.get('paymentType'),fee,paymentMethod:f.get('paymentMethod')});$('reservationForm').reset();$('reservationTransferFields').classList.add('hidden');save();};
+window.editReservation=id=>{const r=db.reservations.find(x=>x.id===id);if(!r)return;const name=prompt('Customer name',r.name);if(name===null)return;const itemName=prompt('Item name',r.itemName);if(itemName===null)return;const i=itemByName(itemName);if(!i)return alert('Item not found.');const qty=Number(prompt('Quantity',r.qty));const amount=Number(prompt('Total amount',r.amount));const fee=Number(prompt('Reservation fee amount',r.fee||0));if(!Number.isInteger(qty)||qty<1||amount<0||fee<0)return alert('Invalid values.');const paymentType=prompt('Payment option: Reservation fee or Fully paid',r.paymentType);if(paymentType===null)return;const paymentMethod=prompt('Mode: GCash, Maya, Cash, Others',r.paymentMethod);if(paymentMethod===null)return;Object.assign(r,{name,itemId:i.id,itemName:i.name,qty,amount,fee,paymentType:paymentType==='Fully paid'?'Fully paid':'Reservation fee',paymentMethod});save();};
+window.delReservation=id=>{if(confirm('Delete this reservation?')){db.reservations=db.reservations.filter(x=>x.id!==id);save();}};
+$('expenseForm').onsubmit=e=>{e.preventDefault();const f=new FormData($('expenseForm'));db.expenses.push({id:uid(),date:f.get('date'),name:f.get('name').trim(),amount:Number(f.get('amount'))});$('expenseForm').reset();$('expenseForm').elements.date.value=today();save();};
+window.editExpense=id=>{const x=db.expenses.find(a=>a.id===id);if(!x)return;const date=prompt('Expense date',x.date);if(date===null)return;const name=prompt('Expense name',x.name);if(name===null)return;const amount=Number(prompt('Amount',x.amount));if(!Number.isFinite(amount)||amount<0)return alert('Invalid amount.');Object.assign(x,{date,name,amount});save();};
+window.delExpense=id=>{if(confirm('Delete this expense?')){db.expenses=db.expenses.filter(x=>x.id!==id);save();}};
+window.editStartingCapital=()=>{const n=Number(prompt('Starting capital (₱)',db.capital));if(!Number.isFinite(n)||n<0)return alert('Invalid amount.');db.capital=n;$('capitalForm').elements.capital.value=n;save();};
+window.editStockExpense=id=>{const x=db.stockExpenses.find(a=>a.id===id);if(!x)return;const qty=Number(prompt('Purchased quantity',x.qty));const unitCost=Number(prompt('Purchase cost per item',x.unitCost));if(!Number.isFinite(qty)||qty<0||!Number.isFinite(unitCost)||unitCost<0)return alert('Invalid values.');x.qty=qty;x.unitCost=unitCost;x.total=qty*unitCost;save();};
+$('capitalForm').onsubmit=e=>{e.preventDefault();db.capital=Number(new FormData($('capitalForm')).get('capital'));save();};
+$('backupBtn').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='WD-Inventory-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('restoreFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const d=JSON.parse(await file.text());if(!Array.isArray(d.items)||!Array.isArray(d.customers))throw Error('Invalid backup');db={...blankDB(),...d};db.items.forEach(i=>{if(i.openingQty==null)i.openingQty=Number(i.qty)||0;});allCustomers().forEach(c=>{if(c.cashoutQty==null)c.cashoutQty=c.cashout==='Yes'?Number(c.qty)||0:0;});save();alert('Backup restored successfully!');}catch(err){alert('Invalid backup file.');}e.target.value='';};
+$('inventorySearch').oninput=()=>{window.zeroOnly=false;render();};
+$('seeAllStocksBtn').onclick=()=>{window.zeroOnly=false;$('inventorySearch').value='';render();};
+$('showZeroBtn').onclick=()=>{window.zeroOnly=true;$('inventorySearch').value='';render();};
+$('customerDropFilter').onchange=render;
+$('transferSelect').onchange=()=>{$('transferFields').classList.toggle('hidden',$('transferSelect').value!=='Yes');$('transferFields').querySelectorAll('input').forEach(x=>x.required=$('transferSelect').value==='Yes');};
+$('paidSelect').onchange=()=>{$('paymentMethodFields').classList.toggle('hidden',$('paidSelect').value!=='Paid');$('paymentMethodFields').querySelector('select').required=$('paidSelect').value==='Paid';};
+$('reservationTransfer').onchange=()=>{$('reservationTransferFields').classList.toggle('hidden',$('reservationTransfer').value!=='Yes');$('reservationTransferFields').querySelectorAll('input').forEach(x=>x.required=$('reservationTransfer').value==='Yes');};
+$('reservationPaymentType').onchange=()=>{$('reservationFeeFields').classList.toggle('hidden',$('reservationPaymentType').value!=='Reservation fee');};
+function suggestFor(inputId,targetId){const input=$(inputId),target=$(targetId);input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();const matches=q?db.items.filter(i=>i.name.toLowerCase().includes(q)).slice(0,5):[];target.textContent=matches.length?'Suggestions: '+matches.map(i=>i.name).join(', '):'';});}
+suggestFor('itemNameInput','itemNameSuggestions');suggestFor('stockItemInput','stockItemSuggestions');suggestFor('customerItemInput','customerItemSuggestions');
+$('capitalForm').elements.capital.value=db.capital;
+loadData();
+$('capitalForm').elements.capital.value=db.capital;
+document.querySelectorAll('input[type=date]').forEach(x=>{if(!x.value)x.value=today();});
+render();
+</script>
+</body></html>
